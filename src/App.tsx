@@ -18,10 +18,17 @@ import {
   Code2,
   Server,
   Download,
+  Layers,
 } from 'lucide-react';
 import { AlgoArena } from './components/AlgoArena';
 import { SysDesignArena } from './components/SysDesignArena';
+import { FundamentalsArena } from './components/FundamentalsArena';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
+import {
+  getPendingCountToday,
+  loadFundamentalsState,
+  type FundamentalsState,
+} from './fundamentals';
 import {
   ALL_SKILLS,
   SKILL_META,
@@ -69,10 +76,13 @@ function formatSeconds(ms: number): string {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'sprint' | 'algo' | 'sysdesign'>('sprint');
+  const [activeTab, setActiveTab] = useState<'sprint' | 'algo' | 'sysdesign' | 'fundamentals'>('sprint');
   const { canInstall, triggerInstall } = useInstallPrompt();
   const [adaptiveState, setAdaptiveState] = useState<AdaptiveState>(() =>
     loadAdaptiveState(),
+  );
+  const [pendingFundamentalsCount, setPendingFundamentalsCount] = useState<number>(() =>
+    getPendingCountToday(loadFundamentalsState()),
   );
   const [screen, setScreen] = useState<ViewScreen>('home');
 
@@ -266,7 +276,7 @@ export default function App() {
     <div className="space-y-2.5">
       <nav
         aria-label="Modos de treino"
-        className="grid grid-cols-3 gap-1 rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-1.5"
+        className="grid grid-cols-4 gap-1 rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-1.5"
       >
         <button
           type="button"
@@ -304,6 +314,23 @@ export default function App() {
           <Server className={`h-3.5 w-3.5 shrink-0 ${activeTab === 'sysdesign' ? 'text-cyan-400' : ''}`} />
           <span className="truncate">SysDesign</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('fundamentals')}
+          className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition cursor-pointer ${
+            activeTab === 'fundamentals'
+              ? 'bg-zinc-800 text-white shadow-sm border border-zinc-700/70'
+              : 'text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          <Layers className={`h-3.5 w-3.5 shrink-0 ${activeTab === 'fundamentals' ? 'text-cyan-400' : ''}`} />
+          <span className="truncate">Fundam.</span>
+          {pendingFundamentalsCount > 0 && (
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-cyan-500/20 px-1 text-[10px] font-bold text-cyan-300 border border-cyan-500/30">
+              {pendingFundamentalsCount}
+            </span>
+          )}
+        </button>
       </nav>
 
       {canInstall && (
@@ -325,6 +352,17 @@ export default function App() {
 
   if (activeTab === 'sysdesign') {
     return <SysDesignArena headerSlot={tabSwitcher} />;
+  }
+
+  if (activeTab === 'fundamentals') {
+    return (
+      <FundamentalsArena
+        headerSlot={tabSwitcher}
+        onStateChange={(st: FundamentalsState) =>
+          setPendingFundamentalsCount(getPendingCountToday(st))
+        }
+      />
+    );
   }
 
   if (screen === 'stats') {

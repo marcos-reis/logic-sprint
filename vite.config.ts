@@ -18,10 +18,10 @@ export default defineConfig({
         'pwa-maskable-512x512.png',
       ],
       manifest: {
-        name: 'Logic Sprint — Cálculo, Algoritmos & System Design',
+        name: 'Logic Sprint — Cálculo, Algoritmos, SysDesign & Fundamentos',
         short_name: 'Logic Sprint',
         description:
-          'Treino adaptativo offline de cálculo mental, lógica, algoritmos e back-of-the-envelope.',
+          'Treino adaptativo offline de cálculo mental, lógica, algoritmos, system design e fundamentos poliglotas.',
         lang: 'pt-BR',
         theme_color: '#09090b',
         background_color: '#09090b',
