@@ -19,16 +19,26 @@ import {
   Server,
   Download,
   Layers,
+  Compass,
+  RefreshCw,
 } from 'lucide-react';
 import { AlgoArena } from './components/AlgoArena';
 import { SysDesignArena } from './components/SysDesignArena';
 import { FundamentalsArena } from './components/FundamentalsArena';
+import { TrackArena } from './components/TrackArena';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
+import { usePwaUpdate } from './hooks/usePwaUpdate';
 import {
   getPendingCountToday,
   loadFundamentalsState,
   type FundamentalsState,
 } from './fundamentals';
+import {
+  TRACK_MODULES,
+  getTrackSummary,
+  loadTrackState,
+  type TrackState,
+} from './track';
 import {
   ALL_SKILLS,
   SKILL_META,
@@ -76,13 +86,19 @@ function formatSeconds(ms: number): string {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'sprint' | 'algo' | 'sysdesign' | 'fundamentals'>('sprint');
+  const [activeTab, setActiveTab] = useState<
+    'sprint' | 'algo' | 'sysdesign' | 'fundamentals' | 'track'
+  >('sprint');
   const { canInstall, triggerInstall } = useInstallPrompt();
+  const { needRefresh, applyUpdate, dismissUpdate } = usePwaUpdate();
   const [adaptiveState, setAdaptiveState] = useState<AdaptiveState>(() =>
     loadAdaptiveState(),
   );
   const [pendingFundamentalsCount, setPendingFundamentalsCount] = useState<number>(() =>
     getPendingCountToday(loadFundamentalsState()),
+  );
+  const [completedTrackModules, setCompletedTrackModules] = useState<number>(() =>
+    getTrackSummary(TRACK_MODULES, loadTrackState()).completedModules,
   );
   const [screen, setScreen] = useState<ViewScreen>('home');
 
@@ -274,60 +290,115 @@ export default function App() {
 
   const tabSwitcher = (
     <div className="space-y-2.5">
+      {needRefresh && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2.5 text-xs text-cyan-200">
+          <div className="flex items-center gap-2 min-w-0">
+            <RefreshCw className="h-4 w-4 shrink-0 text-cyan-400" />
+            <span className="font-medium truncate">
+              Nova versão disponível para uso offline
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={applyUpdate}
+              className="rounded-lg bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-zinc-950 transition hover:bg-cyan-400 active:scale-95 cursor-pointer"
+            >
+              Atualizar agora
+            </button>
+            <button
+              type="button"
+              onClick={dismissUpdate}
+              aria-label="Fechar aviso"
+              className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <nav
         aria-label="Modos de treino"
-        className="grid grid-cols-4 gap-1 rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-1.5"
+        className="grid grid-cols-5 gap-1 rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-1.5"
       >
         <button
           type="button"
           onClick={() => setActiveTab('sprint')}
-          className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] sm:text-xs font-semibold transition cursor-pointer ${
             activeTab === 'sprint'
               ? 'bg-zinc-800 text-white shadow-sm border border-zinc-700/70'
               : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <Zap className={`h-3.5 w-3.5 shrink-0 ${activeTab === 'sprint' ? 'text-cyan-400' : ''}`} />
+          <Zap
+            className={`h-4 w-4 shrink-0 ${activeTab === 'sprint' ? 'text-cyan-400' : ''}`}
+          />
           <span className="truncate">Mental</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('algo')}
-          className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] sm:text-xs font-semibold transition cursor-pointer ${
             activeTab === 'algo'
               ? 'bg-zinc-800 text-white shadow-sm border border-zinc-700/70'
               : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <Code2 className={`h-3.5 w-3.5 shrink-0 ${activeTab === 'algo' ? 'text-cyan-400' : ''}`} />
-          <span className="truncate">Algoritmos</span>
+          <Code2
+            className={`h-4 w-4 shrink-0 ${activeTab === 'algo' ? 'text-cyan-400' : ''}`}
+          />
+          <span className="truncate">Algo</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('sysdesign')}
-          className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] sm:text-xs font-semibold transition cursor-pointer ${
             activeTab === 'sysdesign'
               ? 'bg-zinc-800 text-white shadow-sm border border-zinc-700/70'
               : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <Server className={`h-3.5 w-3.5 shrink-0 ${activeTab === 'sysdesign' ? 'text-cyan-400' : ''}`} />
-          <span className="truncate">SysDesign</span>
+          <Server
+            className={`h-4 w-4 shrink-0 ${activeTab === 'sysdesign' ? 'text-cyan-400' : ''}`}
+          />
+          <span className="truncate">Cálculo</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('fundamentals')}
-          className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition cursor-pointer ${
+          className={`relative flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] sm:text-xs font-semibold transition cursor-pointer ${
             activeTab === 'fundamentals'
               ? 'bg-zinc-800 text-white shadow-sm border border-zinc-700/70'
               : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <Layers className={`h-3.5 w-3.5 shrink-0 ${activeTab === 'fundamentals' ? 'text-cyan-400' : ''}`} />
-          <span className="truncate">Fundam.</span>
+          <Layers
+            className={`h-4 w-4 shrink-0 ${activeTab === 'fundamentals' ? 'text-cyan-400' : ''}`}
+          />
+          <span className="truncate">Base</span>
           {pendingFundamentalsCount > 0 && (
-            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-cyan-500/20 px-1 text-[10px] font-bold text-cyan-300 border border-cyan-500/30">
+            <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-cyan-500/20 px-1 text-[9px] font-bold text-cyan-300 border border-cyan-500/30">
               {pendingFundamentalsCount}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('track')}
+          className={`relative flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] sm:text-xs font-semibold transition cursor-pointer ${
+            activeTab === 'track'
+              ? 'bg-zinc-800 text-white shadow-sm border border-zinc-700/70'
+              : 'text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          <Compass
+            className={`h-4 w-4 shrink-0 ${activeTab === 'track' ? 'text-cyan-400' : ''}`}
+          />
+          <span className="truncate">Trilha</span>
+          {completedTrackModules > 0 && (
+            <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500/20 px-1 text-[9px] font-bold text-emerald-300 border border-emerald-500/30">
+              {completedTrackModules}/8
             </span>
           )}
         </button>
@@ -360,6 +431,17 @@ export default function App() {
         headerSlot={tabSwitcher}
         onStateChange={(st: FundamentalsState) =>
           setPendingFundamentalsCount(getPendingCountToday(st))
+        }
+      />
+    );
+  }
+
+  if (activeTab === 'track') {
+    return (
+      <TrackArena
+        headerSlot={tabSwitcher}
+        onStateChange={(st: TrackState) =>
+          setCompletedTrackModules(getTrackSummary(TRACK_MODULES, st).completedModules)
         }
       />
     );

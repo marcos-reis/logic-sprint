@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: [
         'icon.svg',
         'apple-touch-icon.png',
@@ -18,10 +18,10 @@ export default defineConfig({
         'pwa-maskable-512x512.png',
       ],
       manifest: {
-        name: 'Logic Sprint — Cálculo, Algoritmos, SysDesign & Fundamentos',
+        name: 'Logic Sprint — Cálculo, Algoritmos, SysDesign, Fundamentos & Trilha de Arquitetura Sênior',
         short_name: 'Logic Sprint',
         description:
-          'Treino adaptativo offline de cálculo mental, lógica, algoritmos, system design e fundamentos poliglotas.',
+          'Treino adaptativo offline de cálculo mental, lógica, algoritmos, system design, fundamentos poliglotas e trilha de arquitetura sênior.',
         lang: 'pt-BR',
         theme_color: '#09090b',
         background_color: '#09090b',
@@ -57,6 +57,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
       },
       devOptions: {
